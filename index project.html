@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SwiftBite — Pre-Order. Pick Up. No Wait.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --skyblue: #87CEEB;
+    --deep: #111111;
+    --black: #111111;
+    --card: var(--skyblue);
+    --orange: #ff6b1a;
+    --orange-light: #ff8c47;
+    --orange-glow: rgba(255,107,26,0.18);
+    --white: #f5f0eb;
+    --white-dim: rgba(245,240,235,0.65);
+    --border: rgba(255,107,26,0.6);
+    --radius: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--skyblue);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 68px;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--orange); letter-spacing: 2px; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { color: var(--white-dim); text-decoration: none; font-size: .9rem; font-weight: 500; letter-spacing: .5px; transition: color .2s; }
+  .nav-links a:hover { color: var(--orange); }
+  .nav-cta {
+    background: var(--orange); color: var(--black); border: none; padding: .55rem 1.4rem;
+    border-radius: 30px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: .88rem;
+    cursor: pointer; letter-spacing: .5px; transition: background .2s, transform .15s;
+  }
+  .nav-cta:hover { background: var(--orange-light); transform: scale(1.04); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    padding: 120px 5vw 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -120px; right: -120px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--orange-glow) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: var(--orange-glow); border: 1px solid var(--border);
+    padding: .35rem 1rem; border-radius: 30px;
+    font-size: .8rem; font-weight: 500; color: var(--orange);
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 1.5rem;
+    animation: fadeUp .6s ease both;
+  }
+  .hero-tag span { width: 7px; height: 7px; background: var(--orange); border-radius: 50%; display: inline-block; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    line-height: .95;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero-title span { color: var(--orange); }
+
+  .hero-sub {
+    font-size: 1.1rem; color: var(--white-dim); max-width: 480px;
+    margin-bottom: 2.5rem; font-weight: 300;
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeUp .7s .3s ease both; }
+  .btn-primary {
+    background: var(--orange); color: #111; border: none;
+    padding: .8rem 2rem; border-radius: 30px; font-family: 'DM Sans', sans-serif;
+    font-weight: 700; font-size: 1rem; cursor: pointer; transition: all .2s;
+  }
+  .btn-primary:hover { background: var(--orange-light); transform: translateY(-2px); box-shadow: 0 8px 30px var(--orange-glow); }
+  .btn-outline {
+    background: transparent; color: var(--white); border: 1.5px solid var(--border);
+    padding: .8rem 2rem; border-radius: 30px; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 1rem; cursor: pointer; transition: all .2s;
+  }
+  .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+
+  /* hero stats */
+  .hero-stats { display: flex; gap: 2.5rem; margin-top: 3rem; animation: fadeUp .7s .4s ease both; }
+  .stat-item { display: flex; flex-direction: column; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--orange); line-height: 1; }
+  .stat-lbl { font-size: .78rem; color: var(--white-dim); font-weight: 500; letter-spacing: .5px; text-transform: uppercase; }
+
+  /* hero visual */
+  .hero-visual {
+    display: flex; flex-direction: column; gap: 1rem;
+    animation: fadeIn .9s .3s ease both;
+  }
+  .food-card-hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.2rem;
+    display: flex; align-items: center; gap: 1rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .food-card-hero:hover { transform: translateX(6px); box-shadow: 0 4px 24px var(--orange-glow); }
+  .food-card-hero img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #222; }
+
+  .food-card-info h4 { font-weight: 600; font-size: .95rem; color: var(--white); }
+  .food-card-info p { font-size: .82rem; color: var(--white-dim); }
+  .food-card-price { margin-left: auto; font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--orange); white-space: nowrap; }
+  .order-badge {
+    background: var(--orange); color: #111; border-radius: 30px;
+    padding: .3rem .9rem; font-size: .78rem; font-weight: 700; margin-left: auto;
+    white-space: nowrap;
+  }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ─── SECTION SHARED ─── */
+  section { padding: 90px 5vw; }
+  .section-label {
+    font-size: .78rem; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--orange); font-weight: 600; margin-bottom: .6rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 4vw, 3.6rem); line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .section-title span { color: var(--orange); }
+  .section-sub { color: var(--white-dim); max-width: 520px; font-size: 1rem; font-weight: 300; }
+
+  /* ─── HOW IT WORKS ─── */
+  .how-it-works { background: var(--skyblue); }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-top: 3rem; }
+  .step-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem 1.8rem;
+    position: relative; overflow: hidden; transition: box-shadow .2s, transform .2s;
+  }
+  .step-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px var(--orange-glow); }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 5rem;
+    color: rgba(255,107,26,0.18); position: absolute; top: -10px; right: 16px;
+    line-height: 1; user-select: none;
+    transition: color .2s;
+  }
+  .step-card:hover .step-num { color: rgba(255,107,26,0.32); }
+  .step-icon { margin-bottom: 1rem; }
+  .step-icon img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; display: block; border: 1px solid var(--border); }
+  .step-card h3 { font-weight: 700; font-size: 1.05rem; margin-bottom: .5rem; }
+  .step-card p { font-size: .88rem; color: var(--white-dim); line-height: 1.6; }
+
+  /* ─── RESTAURANTS ─── */
+  #restaurants { background: var(--skyblue); }
+  .rest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .rest-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    cursor: pointer; transition: all .2s; position: relative;
+  }
+  .rest-card:hover { transform: translateY(-5px); box-shadow: 0 14px 40px var(--orange-glow); border-color: var(--orange); }
+  .rest-card.selected { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orange), 0 14px 40px var(--orange-glow); }
+  .rest-banner { height: 150px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; overflow: hidden; background: #1a1a1a; }
+  .rest-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rest-body { padding: 1.2rem 1.4rem; }
+  .rest-body h3 { font-weight: 700; font-size: 1rem; margin-bottom: .3rem; }
+  .rest-meta { display: flex; gap: 1rem; font-size: .8rem; color: var(--white-dim); margin-bottom: .6rem; }
+  .rest-meta span { display: flex; align-items: center; gap: .3rem; }
+  .rest-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tag { background: var(--orange-glow); border: 1px solid var(--border); color: var(--orange); font-size: .72rem; padding: .2rem .65rem; border-radius: 20px; font-weight: 500; }
+  .rest-check {
+    position: absolute; top: 12px; right: 12px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--orange); display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; opacity: 0; transform: scale(.6); transition: all .2s; color: #111; font-weight: 700;
+  }
+  .rest-card.selected .rest-check { opacity: 1; transform: scale(1); }
+
+  .rest-search { margin-top: 1.5rem; }
+  .rest-search input[type="text"] { width:100%; max-width:420px; padding:12px 16px; background:var(--card); border:1px solid var(--border); border-radius:30px; color:var(--white); font-size:1rem; outline:none; }
+  .rest-search input[type="text"]:focus { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-glow); }
+  .rest-search small { color:var(--white-dim); font-size:.8rem; margin-top:8px; display:block; }
+  .rest-search input[type="url"] { width:260px; max-width: 100%; padding:6px 12px; background:var(--black); border:1px solid var(--border); border-radius:8px; color:var(--white); font-size:.85rem; margin-left: 6px; }
+
+  /* ─── MENU ─── */
+  .menu-section { background: var(--skyblue); }
+  .menu-tabs { display: flex; gap: .6rem; flex-wrap: wrap; margin: 2rem 0 2.5rem; }
+  .menu-tab {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--white-dim); padding: .5rem 1.3rem; border-radius: 30px;
+    font-size: .88rem; font-weight: 500; cursor: pointer; transition: all .2s;
+  }
+  .menu-tab.active, .menu-tab:hover { background: var(--orange); color: #111; border-color: var(--orange); font-weight: 700; }
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+  .menu-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; transition: all .2s;
+  }
+  .menu-item:hover { transform: translateY(-4px); box-shadow: 0 12px 36px var(--orange-glow); border-color: var(--orange); }
+  .menu-item-top { height: 190px; display: flex; align-items: center; justify-content: center; font-size: 3.8rem; background: var(--black); overflow: hidden; }
+  .menu-item-top img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+  .menu-item:hover .menu-item-top img { transform: scale(1.04); }
+  .menu-item-body { padding: 1rem 1.3rem 1.3rem; }
+  .menu-item-body h4 { font-weight: 700; font-size: .95rem; margin-bottom: .25rem; }
+  .menu-item-body p { font-size: .82rem; color: var(--white-dim); margin-bottom: 1rem; line-height: 1.5; }
+  .menu-item-footer { display: flex; align-items: center; justify-content: space-between; }
+  .price { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--orange); }
+  .add-btn {
+    background: var(--orange); color: #111; border: none;
+    width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem;
+    cursor: pointer; font-weight: 700; transition: all .2s;
+    display: flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .add-btn:hover { background: var(--orange-light); transform: scale(1.12); }
+  .add-btn.added { background: #2d9e2d; color: #fff; }
+
+  /* cart badge in nav */
+  #cart-count {
+    background: var(--orange); color: #111;
+    border-radius: 50%; width: 20px; height: 20px;
+    font-size: .72rem; font-weight: 700; display: inline-flex;
+    align-items: center; justify-content: center; margin-left: .4rem;
+    transition: transform .2s;
+  }
+
+  /* ─── ORDER FORM ─── */
+  .order-section { background: var(--skyblue); }
+  .order-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; margin-top: 3rem; }
+  .form-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 2.5rem;
+  }
+  .form-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; margin-bottom: 1.8rem; color: var(--orange); }
+  .form-group { margin-bottom: 1.4rem; }
+  .form-group label { display: block; font-size: .82rem; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--white-dim); margin-bottom: .5rem; }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--skyblue); border: 1px solid var(--border);
+    border-radius: 10px; padding: .85rem 1.1rem; color: var(--white);
+    font-family: 'DM Sans', sans-serif; font-size: .95rem;
+    transition: border-color .2s, box-shadow .2s; outline: none;
+    appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-glow);
+  }
+  .form-group select option { background: var(--card); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .form-submit {
+    width: 100%; padding: 1rem; background: var(--orange); color: #111;
+    border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-weight: 700; font-size: 1.05rem; cursor: pointer; letter-spacing: .5px;
+    transition: all .2s; margin-top: .5rem;
+  }
+  .form-submit:hover { background: var(--orange-light); transform: translateY(-2px); box-shadow: 0 8px 28px var(--orange-glow); }
+
+  /* Order summary */
+  .summary-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 2rem 2.2rem; position: sticky; top: 90px;
+  }
+  .summary-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; margin-bottom: 1.4rem; }
+  .cart-items { min-height: 80px; }
+  .cart-empty { color: var(--white-dim); font-size: .9rem; text-align: center; padding: 1.5rem 0; }
+  .cart-item {
+    display: flex; align-items: center; gap: 1rem; padding: .8rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cart-item-emoji { font-size: 1.8rem; }
+  .cart-item-name { flex: 1; font-size: .88rem; font-weight: 500; }
+  .cart-item-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; color: var(--orange); }
+  .cart-item-remove { color: var(--white-dim); background: none; border: none; cursor: pointer; font-size: 1rem; transition: color .2s; }
+  .cart-item-remove:hover { color: #e25454; }
+  .summary-total {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border);
+  }
+  .summary-total span:first-child { font-weight: 600; }
+  .total-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--orange); }
+
+  /* ─── SUCCESS MODAL ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.82); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 22px; padding: 3rem; max-width: 460px; width: 90%;
+    text-align: center; animation: popIn .35s ease;
+  }
+  @keyframes popIn { from{opacity:0;transform:scale(.88)} to{opacity:1;transform:scale(1)} }
+  .modal-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .modal h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; color: var(--orange); margin-bottom: .6rem; }
+  .modal p { color: var(--white-dim); font-size: .95rem; margin-bottom: 1.6rem; line-height: 1.7; }
+  .modal-close {
+    background: var(--orange); color: #111; border: none;
+    padding: .75rem 2rem; border-radius: 30px; font-family: 'DM Sans', sans-serif;
+    font-weight: 700; cursor: pointer; font-size: .95rem; transition: all .2s;
+  }
+  .modal-close:hover { background: var(--orange-light); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--skyblue);
+    border-top: 1px solid var(--border);
+    padding: 3rem 5vw; display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--orange); }
+  .footer-copy { font-size: .82rem; color: var(--white-dim); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-size: .82rem; color: var(--white-dim); text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--orange); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .order-layout { grid-template-columns: 1fr; }
+    .summary-card { position: static; }
+    nav .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+    footer { flex-direction: column; text-align: center; }
+    .rest-search input[type="url"] { width: 100%; margin-left: 0; margin-top: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SwiftBite</div>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#restaurants">Restaurants</a>
+    <a href="#menu">Menu</a>
+    <a href="#order">Order</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">
+    🛒 Cart <span id="cart-count">0</span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-tag"><span></span> Now partnering with 40+ restaurants</div>
+    <h1 class="hero-title">Skip<br>The <span>Wait.</span><br>Pre-Order<br>Now.</h1>
+    <p class="hero-sub">Schedule your pickup from top restaurants and food brands. Your meal is ready the moment you arrive — hot, fresh, no delays.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Browse Menu</button>
+      <button class="btn-outline" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num">40+</span><span class="stat-lbl">Restaurants</span></div>
+      <div class="stat-item"><span class="stat-num">0</span><span class="stat-lbl">Wait Time</span></div>
+      <div class="stat-item"><span class="stat-num">5K+</span><span class="stat-lbl">Orders/day</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="food-card-hero">
+      <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=200&q=80" alt="Grilled Ribeye Steak">
+      <div class="food-card-info"><h4>Grilled Ribeye Steak</h4><p>The Grill House · Ready in 20 min</p></div>
+      <div class="food-card-price">$34</div>
+    </div>
+    <div class="food-card-hero">
+      <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=200&q=80" alt="Château Margaux 2018">
+      <div class="food-card-info"><h4>Château Margaux 2018</h4><p>Vine &amp; Dine · Premium Red</p></div>
+      <div class="order-badge">Popular</div>
+    </div>
+    <div class="food-card-hero">
+      <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=200&q=80" alt="Truffle Burrata Pizza">
+      <div class="food-card-info"><h4>Truffle Burrata Pizza</h4><p>Bella Italia · Classic Oven</p></div>
+      <div class="food-card-price">$22</div>
+    </div>
+    <div class="food-card-hero">
+      <img src="https://images.unsplash.com/photo-1625943553852-781c6dd46faa?auto=format&fit=crop&w=200&q=80" alt="Lobster Thermidor">
+      <div class="food-card-info"><h4>Lobster Thermidor</h4><p>The Seafood Co. · Gourmet</p></div>
+      <div class="food-card-price">$58</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="section-label">Process</div>
+  <h2 class="section-title">How <span>SwiftBite</span> Works</h2>
+  <p class="section-sub">Four simple steps from hungry to happy — all before you even leave the house.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon"><img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=200&q=80" alt="Choose a restaurant"></div>
+      <h3>Choose a Restaurant</h3>
+      <p>Browse our network of partner restaurants and food brands near you.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=200&q=80" alt="Pick your meal"></div>
+      <h3>Pick Your Meal</h3>
+      <p>Browse curated menus with wines, mains, sides, and drinks. Add to cart instantly.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon"><img src="https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=200&q=80" alt="Schedule pickup"></div>
+      <h3>Schedule Pickup</h3>
+      <p>Choose your preferred pickup date and time. Your order is confirmed in seconds.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon"><img src="https://images.unsplash.com/photo-1528712306091-ed0763094c98?auto=format&fit=crop&w=200&q=80" alt="Arrive and collect"></div>
+      <h3>Arrive &amp; Collect</h3>
+      <p>Walk in, skip the queue. Your order is packaged and waiting for you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RESTAURANTS -->
+<section id="restaurants">
+  <div class="section-label">Partners</div>
+  <h2 class="section-title">Choose Your <span>Restaurant</span></h2>
+  <p class="section-sub">Select a restaurant partner to load their exclusive menu and specials.</p>
+
+  <div class="rest-search">
+    <input type="text" id="rest-search" placeholder="🔍 Search restaurants by name or cuisine...">
+    <small>Or enter restaurant website URL: <input type="url" id="rest-url" placeholder="https://restaurant.com"></small>
+  </div>
+
+  <div class="rest-grid" id="rest-grid"></div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="section-label">Menu</div>
+  <h2 class="section-title">Food &amp; <span>Wine</span> Menu</h2>
+  <p class="section-sub">From award-winning wines to gourmet mains — pre-order and pick up fresh.</p>
+  <div class="menu-tabs" id="menu-tabs"></div>
+  <div class="menu-grid" id="menu-grid"></div>
+</section>
+
+<!-- ORDER FORM -->
+<section class="order-section" id="order">
+  <div class="section-label">Pre-Order</div>
+  <h2 class="section-title">Place Your <span>Order</span></h2>
+  <p class="section-sub">Fill in your details, confirm your cart, and we'll have everything ready.</p>
+  <div class="order-layout">
+    <div class="form-card">
+      <h3>Your Details</h3>
+      <div class="form-group">
+        <label for="f-name">Full Name</label>
+        <input type="text" id="f-name" placeholder="Enter your full name" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="f-email">Email Address</label>
+          <input type="email" id="f-email" placeholder="you@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="f-phone">Phone Number</label>
+          <input type="tel" id="f-phone" placeholder="+254 700 000 000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="f-restaurant">Preferred Restaurant</label>
+        <select id="f-restaurant">
+          <option value="">— Select a restaurant —</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="f-date">Pickup Date</label>
+          <input type="date" id="f-date" />
+        </div>
+        <div class="form-group">
+          <label for="f-time">Pickup Time</label>
+          <input type="time" id="f-time" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="f-notes">Special Instructions (optional)</label>
+        <input type="text" id="f-notes" placeholder="Allergies, preferences, etc." />
+      </div>
+      <button class="form-submit" onclick="submitOrder()">Confirm Pre-Order →</button>
+    </div>
+
+    <div class="summary-card">
+      <h3>🛒 Order Summary</h3>
+      <div class="cart-items" id="cart-list">
+        <div class="cart-empty">No items yet — browse the menu above!</div>
+      </div>
+      <div class="summary-total">
+        <span>Total</span>
+        <span class="total-price" id="cart-total">$0.00</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SwiftBite</div>
+  <div class="footer-copy">© 2026 SwiftBite. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a>
+  </div>
+</footer>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h2>Order Confirmed!</h2>
+    <p id="modal-msg">Your pre-order has been placed. You'll receive a confirmation to your email and phone. Your meal will be ready for pickup at the scheduled time.</p>
+    <button class="modal-close" onclick="closeModal()">Great, thanks!</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────
+const RESTAURANTS = [
+  { id:'r1', name:'The Grill House', emoji:'🔥', img:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80', cuisine:'Steaks & BBQ', time:'15-20 min', rating:'4.9', tags:['Steaks','Burgers','BBQ'], color:'#1c0e00' },
+  { id:'r2', name:'Bella Italia', emoji:'🍕', img:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80', cuisine:'Italian & Pizza', time:'10-15 min', rating:'4.8', tags:['Pizza','Pasta','Risotto'], color:'#0d0a1a' },
+  { id:'r3', name:'Vine & Dine', emoji:'🍷', img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=80', cuisine:'Fine Dining & Wines', time:'20-25 min', rating:'5.0', tags:['Fine Dining','Wines','Seafood'], color:'#1a0a0a' },
+  { id:'r4', name:'The Seafood Co.', emoji:'🦞', img:'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=80', cuisine:'Fresh Seafood', time:'20-30 min', rating:'4.7', tags:['Lobster','Shrimp','Fish'], color:'#001420' },
+  { id:'r5', name:'Spice Route', emoji:'🍛', img:'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1200&q=80', cuisine:'Indian & Asian', time:'15-20 min', rating:'4.6', tags:['Curry','Biryani','Naan'], color:'#150d00' },
+  { id:'r6', name:'Le Petit Bistro', emoji:'🥐', img:'https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1200&q=80', cuisine:'French Cuisine', time:'25-35 min', rating:'4.9', tags:['French','Crepes','Baguettes'], color:'#0a0a14' },
+];
+
+const MENU = {
+  'Main Course': [
+    { name:'Grilled Ribeye Steak', desc:'12oz prime beef, garlic butter, seasonal veg', emoji:'🥩', img:'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=1200&q=80', price:34, rest:'The Grill House' },
+    { name:'Lobster Thermidor', desc:'Whole lobster, cognac cream sauce, gratin', emoji:'🦞', img:'https://images.unsplash.com/photo-1625943553852-781c6dd46faa?auto=format&fit=crop&w=1200&q=80', price:58, rest:'The Seafood Co.' },
+    { name:'Truffle Burrata Pizza', desc:'Wood-fired, black truffle, fresh burrata', emoji:'🍕', img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1200&q=80', price:22, rest:'Bella Italia' },
+    { name:'Lamb Rack Provençal', desc:'Herb-crusted, ratatouille, jus gras', emoji:'🍖', img:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=1200&q=80', price:46, rest:'Le Petit Bistro' },
+    { name:'Butter Chicken', desc:'Slow-cooked, tomato cream, naan bread', emoji:'🍛', img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=1200&q=80', price:18, rest:'Spice Route' },
+    { name:'Pan-Seared Salmon', desc:'Atlantic salmon, lemon caper beurre blanc', emoji:'🐟', img:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=1200&q=80', price:28, rest:'The Seafood Co.' },
+  ],
+  'Wines': [
+    { name:'Château Margaux 2018', desc:'Bordeaux Blend · Full-bodied red, oak aged', emoji:'🍷', img:'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=80', price:85, rest:'Vine & Dine' },
+    { name:'Opus One 2019', desc:'Napa Valley Cabernet · Intense, velvety tannins', emoji:'🍷', img:'https://images.unsplash.com/photo-1546944517-4f38480ff03c?auto=format&fit=crop&w=1200&q=80', price:120, rest:'Vine & Dine' },
+    { name:'Dom Pérignon 2015', desc:'Champagne · Prestige cuvée, toasty finish', emoji:'🥂', img:'https://images.unsplash.com/photo-1594372365401-3b5ff14eaaed?auto=format&fit=crop&w=1200&q=80', price:210, rest:'Vine & Dine' },
+    { name:'Cloudy Bay Sauvignon Blanc', desc:'Marlborough, NZ · Crisp, citrus, tropical', emoji:'🍾', img:'https://images.unsplash.com/photo-1474722883778-792e7990302f?auto=format&fit=crop&w=1200&q=80', price:38, rest:'Vine & Dine' },
+    { name:'Barolo Riserva DOCG', desc:'Piedmont · Nebbiolo, dried roses, tar', emoji:'🍷', img:'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1200&q=80', price:72, rest:'Le Petit Bistro' },
+    { name:'Whispering Angel Rosé', desc:"Côtes de Provence · Delicate, fresh, pale blush", emoji:'🌸', img:'https://images.unsplash.com/photo-1558001373-7b93ee48ffa0?auto=format&fit=crop&w=1200&q=80', price:45, rest:'Le Petit Bistro' },
+  ],
+  'Starters': [
+    { name:'Beef Carpaccio', desc:'Thinly sliced wagyu, capers, parmesan, truffle oil', emoji:'🥗', img:'https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=1200&q=80', price:16, rest:'Le Petit Bistro' },
+    { name:'Garlic Prawn Skewers', desc:'Tiger prawns, garlic butter, fresh herbs', emoji:'🍢', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=1200&q=80', price:14, rest:'The Seafood Co.' },
+    { name:'Burrata & Tomato', desc:'Creamy burrata, heirloom tomatoes, basil oil', emoji:'🧀', img:'https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?auto=format&fit=crop&w=1200&q=80', price:13, rest:'Bella Italia' },
+    { name:'Samosa Platter (4pcs)', desc:'Crispy pastry, spiced potato & pea filling', emoji:'🥟', img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1200&q=80', price:9, rest:'Spice Route' },
+  ],
+  'Desserts': [
+    { name:'Crème Brûlée', desc:'Classic vanilla, caramelised sugar crust', emoji:'🍮', img:'https://images.unsplash.com/photo-1470324161839-ce2bb6fa6bc3?auto=format&fit=crop&w=1200&q=80', price:11, rest:'Le Petit Bistro' },
+    { name:'Chocolate Fondant', desc:'Warm dark chocolate, vanilla gelato', emoji:'🍫', img:'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=1200&q=80', price:13, rest:'Bella Italia' },
+    { name:'Mango Kulfi', desc:'Traditional Indian ice cream, pistachio', emoji:'🍨', img:'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&w=1200&q=80', price:8, rest:'Spice Route' },
+    { name:'Tiramisu', desc:'Classic Italian, espresso-soaked, mascarpone', emoji:'☕', img:'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=1200&q=80', price:10, rest:'Bella Italia' },
+  ],
+};
+
+// ─── STATE ──────────────────────────────────────────
+let cart = [];
+let activeTab = 'Main Course';
+let selectedRest = null;
+
+// ─── RENDER RESTAURANTS ─────────────────────────────
+function renderRestaurants(searchTerm = '') {
+  const g = document.getElementById('rest-grid');
+  const sel = document.getElementById('f-restaurant');
+  const currentVal = sel.value || selectedRest;
+  g.innerHTML = '';
+  sel.innerHTML = '<option value="">— Select a restaurant —</option>';
+
+  const filtered = RESTAURANTS.filter(r =>
+    r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    r.cuisine.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    r.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
+  filtered.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'rest-card' + (selectedRest === r.id ? ' selected' : '');
+    div.onclick = () => { selectedRest = r.id; renderRestaurants(document.getElementById('rest-search').value); document.getElementById('f-restaurant').value = r.id; };
+    const bannerContent = r.img
+      ? `<img src="${r.img}" alt="${r.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='${r.emoji}'">`
+      : r.emoji;
+    div.innerHTML = `
+      <div class="rest-banner" style="background:${r.color}">${bannerContent}</div>
+      <div class="rest-body">
+        <h3>${r.name}</h3>
+        <div class="rest-meta">
+          <span>⭐ ${r.rating}</span>
+          <span>🕐 ${r.time}</span>
+        </div>
+        <div class="rest-tags">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="rest-check">✓</div>`;
+    g.appendChild(div);
+  });
+
+  // Keep select options in sync (full list, not filtered) so selection is preserved
+  RESTAURANTS.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = r.id; opt.textContent = r.name;
+    if (selectedRest === r.id || currentVal === r.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+// ─── RENDER TABS ────────────────────────────────────
+function renderTabs() {
+  const tb = document.getElementById('menu-tabs');
+  tb.innerHTML = '';
+  Object.keys(MENU).forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'menu-tab' + (cat === activeTab ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => { activeTab = cat; renderTabs(); renderMenu(); };
+    tb.appendChild(b);
+  });
+}
+
+// ─── RENDER MENU ────────────────────────────────────
+function renderMenu() {
+  const g = document.getElementById('menu-grid');
+  g.innerHTML = '';
+  MENU[activeTab].forEach((item) => {
+    const inCart = cart.some(c => c.name === item.name);
+    const div = document.createElement('div');
+    div.className = 'menu-item';
+    const topContent = item.img
+      ? `<img src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.fontSize='3.8rem';this.parentElement.textContent='${item.emoji}'">`
+      : item.emoji;
+    div.innerHTML = `
+      <div class="menu-item-top">${topContent}</div>
+      <div class="menu-item-body">
+        <h4>${item.name}</h4>
+        <p>${item.desc}</p>
+        <p style="font-size:.76rem;color:var(--orange);margin-top:-.4rem;margin-bottom:.9rem">📍 ${item.rest}</p>
+        <div class="menu-item-footer">
+          <span class="price">$${item.price}</span>
+          <button class="add-btn ${inCart?'added':''}" data-name="${item.name.replace(/"/g, '&quot;')}" aria-label="Add ${item.name}">
+            ${inCart ? '✓' : '+'}
+          </button>
+        </div>
+      </div>`;
+    const btn = div.querySelector('.add-btn');
+    btn.addEventListener('click', () => toggleCart(item, btn));
+    g.appendChild(div);
+  });
+}
+
+// ─── CART ────────────────────────────────────────────
+function toggleCart(item, btn) {
+  const idx = cart.findIndex(c => c.name === item.name);
+  if (idx > -1) {
+    cart.splice(idx, 1);
+    if (btn) { btn.textContent = '+'; btn.classList.remove('added'); }
+  } else {
+    cart.push(item);
+    if (btn) { btn.textContent = '✓'; btn.classList.add('added'); }
+  }
+  updateCartUI();
+}
+
+function removeFromCart(name) {
+  cart = cart.filter(c => c.name !== name);
+  updateCartUI();
+  renderMenu();
+}
+
+function updateCartUI() {
+  const count = cart.length;
+  const cc = document.getElementById('cart-count');
+  cc.textContent = count;
+  cc.style.transform = 'scale(1.3)';
+  setTimeout(() => cc.style.transform = 'scale(1)', 200);
+
+  const list = document.getElementById('cart-list');
+  if (count === 0) {
+    list.innerHTML = '<div class="cart-empty">No items yet — browse the menu above!</div>';
+    document.getElementById('cart-total').textContent = '$0.00';
+    return;
+  }
+  list.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <span class="cart-item-emoji">${i.emoji}</span>
+      <span class="cart-item-name">${i.name}</span>
+      <span class="cart-item-price">$${i.price}</span>
+      <button class="cart-item-remove" aria-label="Remove ${i.name}" data-remove="${i.name.replace(/"/g, '&quot;')}">✕</button>
+    </div>`).join('');
+  list.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', () => removeFromCart(btn.getAttribute('data-remove')));
+  });
+  const total = cart.reduce((s, i) => s + i.price, 0);
+  document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+}
+
+// ─── SUBMIT ──────────────────────────────────────────
+function submitOrder() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const date = document.getElementById('f-date').value;
+  const time = document.getElementById('f-time').value;
+  const restId = document.getElementById('f-restaurant').value;
+
+  if (!name) return alert('Please enter your full name.');
+  if (!email || !email.includes('@')) return alert('Please enter a valid email.');
+  if (!phone) return alert('Please enter your phone number.');
+  if (!restId) return alert('Please select a restaurant.');
+  if (!date) return alert('Please choose a pickup date.');
+  if (!time) return alert('Please choose a pickup time.');
+  if (cart.length === 0) return alert('Your cart is empty! Add some items from the menu.');
+
+  const restName = RESTAURANTS.find(r => r.id === restId)?.name || '';
+  const total = cart.reduce((s,i) => s+i.price, 0);
+  const formattedDate = new Date(date+'T00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const formattedTime = new Date('2000-01-01T'+time).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+  document.getElementById('modal-msg').innerHTML = `
+    <strong style="color:var(--white)">${name}</strong>, your order of <strong style="color:var(--orange)">${cart.length} item(s)</strong> totalling <strong style="color:var(--orange)">$${total.toFixed(2)}</strong>
+    from <strong style="color:var(--white)">${restName}</strong> is confirmed.<br><br>
+    📅 Pickup: <strong style="color:var(--white)">${formattedDate} at ${formattedTime}</strong><br>
+    📧 Confirmation sent to <strong style="color:var(--white)">${email}</strong>`;
+
+  document.getElementById('modal').classList.add('show');
+
+  // reset
+  cart = [];
+  updateCartUI();
+  renderMenu();
+  ['f-name','f-email','f-phone','f-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-restaurant').value = '';
+  selectedRest = null;
+  renderRestaurants(document.getElementById('rest-search').value);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('f-restaurant').addEventListener('change', function() {
+    selectedRest = this.value;
+    renderRestaurants(document.getElementById('rest-search').value);
+  });
+
+  // Search functionality
+  document.getElementById('rest-search').addEventListener('input', function(e) {
+    renderRestaurants(e.target.value);
+  });
+
+  document.getElementById('rest-url').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      const url = e.target.value.trim();
+      if (url) {
+        window.open(url, '_blank');
+      }
+    }
+  });
+
+  // set min date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').min = today;
+  document.getElementById('f-date').value = today;
+  document.getElementById('f-time').value = '12:00';
+  renderRestaurants();
+  renderTabs();
+  renderMenu();
+});
+</script>
+</body>
+</html>
